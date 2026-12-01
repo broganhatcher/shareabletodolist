@@ -25,9 +25,16 @@
   <h3>Tasks</h3>
   {% for t in tasks %}
     <hr>
-    <p>{{ t.text }}</p>
+    <p class="{% if t.completed %}completed-task{% endif %}">{{ t.text }}</p>
     <span>[{{ t.tag }}] by {{ t.author.username }}</span>
-    <form method="post" action="{% url 'deleteprojecttask' project.pk t.pk %}">
+    <span class="priority-{{ t.priority }}">{{ t.get_priority_display }}</span>
+
+    <form method="post" action="{% url 'toggletask' t.pk %}" style="display:inline">
+      {% csrf_token %}
+      <button type="submit">{% if t.completed %}Undo{% else %}Complete{% endif %}</button>
+    </form>
+
+    <form method="post" action="{% url 'deleteprojecttask' project.pk t.pk %}" style="display:inline">
       {% csrf_token %}
       <button type="submit">Delete</button>
     </form>

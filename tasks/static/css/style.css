@@ -276,3 +276,28 @@ ul.errorlist {
   color: #6b7280;
   margin-top: 4px;
 }
+
+/* Task priority badges */
+.priority-high,
+.priority-medium,
+.priority-low {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.priority-high {
+  color: #b91c1c;
+  background-color: #fee2e2;
+}
+
+.priority-medium {
+  color: #b45309;
+  background-color: #fef3c7;
+}
+
+.priority-low {
+  color: #047857;
+  background-color: #d1fae5;
+}

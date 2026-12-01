@@ -1,23 +1,35 @@
-from django.views.decorators.http import require_POST
-from django.contrib.auth.mixins import LoginRequiredMixin
-from django.urls import reverse_lazy, reverse
-from django.views.generic import CreateView, ListView, DeleteView
-from django.shortcuts import render
-
-from .forms import CustomUserCreationForm, ShareTaskForm
-from django.contrib.auth import login, get_user_model
+from django.contrib.auth import get_user_model, login
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import redirect, get_object_or_404
-from django.db.models import Q
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db.models import Case, IntegerField, Q, Value, When
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse, reverse_lazy
+from django.views.decorators.http import require_POST
+from django.views.generic import CreateView, DeleteView, ListView
 
-
-from .forms import TaskForm, TaskListForm, ShareListForm
-from .models import task, TaskList
+from .forms import (
+    CustomUserCreationForm,
+    ShareListForm,
+    ShareTaskForm,
+    TaskForm,
+    TaskListForm,
+)
+from .models import TaskList, task
 
 User = get_user_model()
 
+PRIORITY_ORDER = Case(
+    When(priority="high", then=Value(1)),
+    When(priority="medium", then=Value(2)),
+    When(priority="low", then=Value(3)),
+    default=Value(4),
+    output_field=IntegerField(),
+)
+
+
 def home_page(request):
-    return render(request, 'tasks/home.html')
+    return render(request, "tasks/home.html")
+
 
 class taskCreateView(LoginRequiredMixin, CreateView):
     model = task
@@ -33,27 +45,36 @@ class taskCreateView(LoginRequiredMixin, CreateView):
             return reverse("sharetask", kwargs={"pk": self.object.pk})
         return reverse("tasklist")
 
+
 class taskListView(LoginRequiredMixin, ListView):
     model = task
     template_name = "tasks/tasklist.html"
 
     def get_queryset(self):
-        return task.objects.filter(Q(author=self.request.user) | Q(viewers=self.request.user), task_list__isnull=True
-        ).distinct()
+        return (
+            task.objects.filter(
+                Q(author=self.request.user) | Q(viewers=self.request.user),
+                task_list__isnull=True,
+            )
+            .distinct()
+            .order_by("completed", PRIORITY_ORDER, "-id")
+        )
+
 
 def register(request):
     if request.user.is_authenticated:
         return redirect("tasklist")
-    if request.method == 'POST':
+    if request.method == "POST":
         form = CustomUserCreationForm(request.POST)
         if form.is_valid():
             user = form.save()
             login(request, user)
-            return redirect('tasklist')
+            return redirect("tasklist")
     else:
         form = CustomUserCreationForm()
 
-    return render(request, 'registration/register.html', {'form': form})
+    return render(request, "registration/register.html", {"form": form})
+
 
 class taskDeleteView(LoginRequiredMixin, DeleteView):
     model = task
@@ -62,6 +83,24 @@ class taskDeleteView(LoginRequiredMixin, DeleteView):
 
     def get_queryset(self):
         return task.objects.filter(author=self.request.user, task_list__isnull=True)
+@login_required
+@require_POST
+def toggle_task(request, pk):
+    t = get_object_or_404(
+        task.objects.filter(
+            Q(author=request.user)
+            | Q(viewers=request.user)
+            | Q(task_list__owner=request.user)
+            | Q(task_list__members=request.user)
+        ).distinct(),
+        pk=pk,
+    )
+    t.completed = not t.completed
+    t.save()
+    if t.task_list_id:
+        return redirect("listdetail", pk=t.task_list_id)
+    return redirect("tasklist")
+
 
 @login_required
 def share_task(request, pk):
@@ -81,12 +120,14 @@ def share_task(request, pk):
         form = ShareTaskForm()
     return render(request, "tasks/sharetask.html", {"form": form, "task": t})
 
+
 @login_required
 def unshare_task(request, pk, user_id):
     t = get_object_or_404(task, pk=pk, author=request.user, task_list__isnull=True)
     if request.method == "POST":
         t.viewers.remove(user_id)
     return redirect("sharetask", pk=t.pk)
+
 
 @login_required
 def leave_task(request, pk):
@@ -119,7 +160,8 @@ def create_list(request):
 @login_required
 def list_detail(request, pk):
     project = get_object_or_404(accessible_lists(request.user), pk=pk)
-    return render(request, "tasks/list_detail.html", {"project": project, "tasks": project.tasks.all()})
+    tasks = project.tasks.all().order_by("completed", PRIORITY_ORDER, "-id")
+    return render(request, "tasks/list_detail.html", {"project": project, "tasks": tasks})
 
 
 @login_required
