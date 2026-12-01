@@ -1,41 +1,45 @@
-{% if user.is_authenticated %}
-  <form action="{% url 'logout' %}" method="post">
-    {% csrf_token %}
-    <button type="submit">Log Out</button>
-  </form>
-{% endif %}
+{% extends 'base.html' %}
 
-<h2>To do for {{ user.username }}</h2>
-
-<a href="{% url 'projectlists' %}">Project Lists</a>
-
-<form action="{% url 'newtask' %}" method="get">
-  <button type="submit">New Task</button>
-</form>
-
-{% for t in task_list %}
-  <p>{{ t.text }}</p>
-  <span>[{{ t.tag }}] by {{ t.author.username }}</span>
-
-  {% if t.author == user %}
-    {% if t.viewers.exists %}
-      <strong>[shared with {{ t.viewers.count }}]</strong>
-    {% endif %}
-
-    <form method="get" action="{% url 'sharetask' t.pk %}" style="display:inline">
-      <button type="submit">Share</button>
-    </form>
-
-    <form method="post" action="{% url 'deletetask' t.pk %}" style="display:inline">
+{% block content %}
+  {% if user.is_authenticated %}
+    <form action="{% url 'logout' %}" method="post">
       {% csrf_token %}
-      <button type="submit">Delete</button>
+      <button type="submit">Log Out</button>
     </form>
-  {% else %}
-    <strong>[Shared by {{ t.author.username }}]</strong>
-    <form method="post" action="{% url 'leavetask' t.pk %}" style="display:inline">{% csrf_token %}<button type="submit">Leave</button></form>
   {% endif %}
 
-  <hr>
-{% empty %}
-  <p>No tasks yet.</p>
-{% endfor %}
+  <h2>To do for {{ user.username }}</h2>
+
+  <a href="{% url 'projectlists' %}">Project Lists</a>
+
+  <form action="{% url 'newtask' %}" method="get">
+    <button type="submit">New Task</button>
+  </form>
+
+  {% for t in task_list %}
+    <p>{{ t.text }}</p>
+    <span>[{{ t.tag }}] by {{ t.author.username }}</span>
+
+    {% if t.author == user %}
+      {% if t.viewers.exists %}
+        <strong>[shared with {{ t.viewers.count }}]</strong>
+      {% endif %}
+
+      <form method="get" action="{% url 'sharetask' t.pk %}" style="display:inline">
+        <button type="submit">Share</button>
+      </form>
+
+      <form method="post" action="{% url 'deletetask' t.pk %}" style="display:inline">
+        {% csrf_token %}
+        <button type="submit">Delete</button>
+      </form>
+    {% else %}
+      <strong>[Shared by {{ t.author.username }}]</strong>
+      <form method="post" action="{% url 'leavetask' t.pk %}" style="display:inline">{% csrf_token %}<button type="submit">Leave</button></form>
+    {% endif %}
+
+    <hr>
+  {% empty %}
+    <p>No tasks yet.</p>
+  {% endfor %}
+{% endblock %}

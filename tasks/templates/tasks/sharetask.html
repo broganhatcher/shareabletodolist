@@ -1,20 +1,24 @@
-<h2>Share: {{ task.text }}</h2>
+{% extends 'base.html' %}
 
-<form method="post">
-  {% csrf_token %}
-  {{ form.as_p }}
-  <button type="submit">Add viewer</button>
-</form>
+{% block content %}
+  <h2>Share: {{ task.text }}</h2>
 
-<h3>Current viewers</h3>
-{% for v in task.viewers.all %}
-  <form method="post" action="{% url 'unsharetask' task.pk v.pk %}" style="display:inline">
+  <form method="post">
     {% csrf_token %}
-    {{ v.username }}
-    <button type="submit">Remove</button>
+    {{ form.as_p }}
+    <button type="submit">Add viewer</button>
   </form>
-{% empty %}
-  <p>Not shared with anyone.</p>
-{% endfor %}
 
-<a href="{% url 'tasklist' %}">Back</a>
+  <h3>Current viewers</h3>
+  {% for v in task.viewers.all %}
+    <form method="post" action="{% url 'unsharetask' task.pk v.pk %}" style="display:inline">
+      {% csrf_token %}
+      {{ v.username }}
+      <button type="submit">Remove</button>
+    </form>
+  {% empty %}
+    <p>Not shared with anyone.</p>
+  {% endfor %}
+
+  <a href="{% url 'tasklist' %}">Back</a>
+{% endblock %}
