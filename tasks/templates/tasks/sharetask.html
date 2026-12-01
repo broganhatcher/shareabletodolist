@@ -1,24 +1,5 @@
-{% extends 'base.html' %}
-
+{% extends "base.html" %}
+{% block title %}Share task{% endblock %}
 {% block content %}
-  <h2>Share: {{ task.text }}</h2>
-
-  <form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Add viewer</button>
-  </form>
-
-  <h3>Current viewers</h3>
-  {% for v in task.viewers.all %}
-    <form method="post" action="{% url 'unsharetask' task.pk v.pk %}" style="display:inline">
-      {% csrf_token %}
-      {{ v.username }}
-      <button type="submit">Remove</button>
-    </form>
-  {% empty %}
-    <p>Not shared with anyone.</p>
-  {% endfor %}
-
-  <a href="{% url 'tasklist' %}">Back</a>
+<section class="panel form-panel"><header class="page-head"><div><p class="eyebrow">WORKSPACE</p><h1>Share task</h1><p class="muted">{{ task.text }}</p></div><div class="actions"></div></header><form method="post">{% csrf_token %}{{ form.as_p }}<div class="actions"><button type="submit">Add viewer</button><a class="btn secondary" href="{% url 'tasklist' %}">Back</a></div></form><h2 class="section-title">Current viewers</h2>{% for v in task.viewers.all %}<div class="member"><span>{{ v.username }}</span><form method="post" action="{% url 'unsharetask' task.pk v.pk %}">{% csrf_token %}<button class="danger" type="submit">Remove</button></form></div>{% empty %}<p class="muted">Not shared with anyone.</p>{% endfor %}</section>
 {% endblock %}

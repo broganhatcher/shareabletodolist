@@ -1,11 +1,5 @@
-{% extends 'base.html' %}
-
+{% extends "base.html" %}
+{% block title %}Create project list{% endblock %}
 {% block content %}
-    <h2>Create Project List</h2>
-    <form method="post">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit">Create List</button>
-    </form>
-    <a href="{% url 'projectlists' %}">Back</a>
+<section class="panel form-panel"><header class="page-head"><div><p class="eyebrow">WORKSPACE</p><h1>Create project list</h1><p class="muted">Give your shared workspace a name.</p></div><div class="actions"></div></header><form method="post">{% csrf_token %}{{ form.as_p }}<div class="actions"><button type="submit">Create list</button><a class="btn secondary" href="{% url 'projectlists' %}">Cancel</a></div></form></section>
 {% endblock %}

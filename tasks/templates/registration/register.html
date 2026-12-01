@@ -1,13 +1,5 @@
-<!DOCTYPE html>
-<html>
-<head><title>Sign Up</title></head>
-<body>
-    <h2>Create an Account</h2>
-    <form method="post">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit">Register</button>
-    </form>
-    <p>Already have an account? <a href="{% url 'login' %}">Log in here</a>.</p>
-</body>
-</html>
+{% extends "base.html" %}
+{% block title %}Create an account{% endblock %}
+{% block content %}
+<section class="panel auth"><header class="page-head"><div><p class="eyebrow">GET STARTED</p><h1>Create an account</h1><p class="muted">Start organizing your work together.</p></div><div class="actions"></div></header><form method="post">{% csrf_token %}{{ form.as_p }}{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}<button type="submit">Create account</button></form><p class="muted">Already have an account? <a class="btn text-link" href="{% url 'login' %}">Log in</a></p></section>
+{% endblock %}

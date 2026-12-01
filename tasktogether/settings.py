@@ -117,9 +117,6 @@ USE_TZ = True
 # https://djangoproject.com
 
 STATIC_URL = 'static/'
-STATICFILES_DIRS = [
-    BASE_DIR / 'static',
-]
 
 
 # Email
@@ -135,3 +132,5 @@ LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'tasklist'
 LOGOUT_REDIRECT_URL = 'home'
 AUTH_USER_MODEL = 'accounts.CustomUser'
+
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'

@@ -1,7 +1,5 @@
-{% extends 'base.html' %}
-
-<h2>Delete {{ project.name }}?</h2>
-<p>This permanently deletes the list and all its tasks for everyone.</p>
-<form method="post">{% csrf_token %}<button type="submit">Confirm Delete</button></form>
-<a href="{% url 'listdetail' project.pk %}">Cancel</a>
+{% extends "base.html" %}
+{% block title %}Confirm deletion{% endblock %}
+{% block content %}
+<section class="panel form-panel"><header class="page-head"><div><p class="eyebrow">CONFIRM DELETION</p><h1>Delete {{ project.name }}?</h1><p class="muted">This permanently deletes the list and all its tasks for everyone.</p></div><div class="actions"></div></header><form method="post">{% csrf_token %}<div class="actions"><button class="danger solid" type="submit">Confirm delete</button><a class="btn secondary" href="{% url 'listdetail' project.pk %}">Cancel</a></div></form></section>
 {% endblock %}
