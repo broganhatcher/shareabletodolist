@@ -1,12 +1,5 @@
-{% extends 'base.html' %}
-
+{% extends "base.html" %}
+{% block title %}Welcome back{% endblock %}
 {% block content %}
-  <h2>Log In</h2>
-  <form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Log In</button>
-  </form>
-  <a href="{% url 'password_reset' %}">Forgot password?</a>
+<section class="panel auth"><header class="page-head"><div><p class="eyebrow">GET STARTED</p><h1>Welcome back</h1><p class="muted">Log in to your workspace.</p></div><div class="actions"></div></header><form method="post">{% csrf_token %}{{ form.as_p }}{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}<button type="submit">Log in</button></form><p><a href="{% url 'password_reset' %}">Forgot password?</a></p><p class="muted">Don't have an account? <a class="btn text-link" href="{% url 'register' %}">Sign up</a></p></section>
 {% endblock %}
-

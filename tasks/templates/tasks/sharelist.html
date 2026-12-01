@@ -1,24 +1,5 @@
-{% extends 'base.html' %}
-
+{% extends "base.html" %}
+{% block title %}Share {{ project.name }}{% endblock %}
 {% block content %}
-  <h2>Share {{ project.name }}</h2>
-
-  <form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Add Member</button>
-  </form>
-
-  <h3>Current Members</h3>
-  {% for member in project.members.all %}
-    <form method="post" action="{% url 'removelistmember' project.pk member.pk %}">
-      {% csrf_token %}
-      {{ member.username }}
-      <button type="submit">Remove</button>
-    </form>
-  {% empty %}
-    <p>No additional members yet.</p>
-  {% endfor %}
-
-  <a href="{% url 'listdetail' project.pk %}">Back</a>
+<section class="panel form-panel"><header class="page-head"><div><p class="eyebrow">WORKSPACE</p><h1>Share {{ project.name }}</h1><p class="muted">Add a teammate by username.</p></div><div class="actions"></div></header><form method="post">{% csrf_token %}{{ form.as_p }}<div class="actions"><button type="submit">Add member</button><a class="btn secondary" href="{% url 'listdetail' project.pk %}">Back</a></div></form><h2 class="section-title">Current members</h2>{% for member in project.members.all %}<div class="member"><span>{{ member.username }}</span><form method="post" action="{% url 'removelistmember' project.pk member.pk %}">{% csrf_token %}<button class="danger" type="submit">Remove</button></form></div>{% empty %}<p class="muted">No additional members yet.</p>{% endfor %}</section>
 {% endblock %}

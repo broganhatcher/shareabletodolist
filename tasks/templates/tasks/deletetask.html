@@ -1,12 +1,5 @@
-{% extends 'base.html' %}
-
+{% extends "base.html" %}
+{% block title %}Confirm deletion{% endblock %}
 {% block content %}
-  <h2>Delete this task?</h2>
-  <p>{{ object.text }}</p>
-
-  <form method="post">
-    {% csrf_token %}
-    <button type="submit">Delete</button>
-    <a href="{% url 'tasklist' %}">Cancel</a>
-  </form>
+<section class="panel form-panel"><header class="page-head"><div><p class="eyebrow">CONFIRM DELETION</p><h1>Delete this task?</h1><p class="muted">{{ object.text }}</p></div><div class="actions"></div></header><form method="post">{% csrf_token %}<div class="actions"><button class="danger solid" type="submit">Confirm delete</button><a class="btn secondary" href="{% url 'tasklist' %}">Cancel</a></div></form></section>
 {% endblock %}

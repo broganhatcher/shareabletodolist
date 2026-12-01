@@ -1,51 +1,5 @@
-{% extends 'base.html' %}
-
+{% extends "base.html" %}
+{% block title %}Personal tasks{% endblock %}
 {% block content %}
-  {% if user.is_authenticated %}
-    <form action="{% url 'logout' %}" method="post">
-      {% csrf_token %}
-      <button type="submit">Log Out</button>
-    </form>
-  {% endif %}
-
-  <h2>To do for {{ user.username }}</h2>
-
-  <a href="{% url 'projectlists' %}">Project Lists</a>
-
-  <form action="{% url 'newtask' %}" method="get">
-    <button type="submit">New Task</button>
-  </form>
-
-  {% for t in task_list %}
-    <p class="{% if t.completed %}completed-task{% endif %}">{{ t.text }}</p>
-    <span>[{{ t.tag }}] by {{ t.author.username }}</span>
-    <span class="priority-{{ t.priority }}">{{ t.get_priority_display }}</span>
-
-    <form method="post" action="{% url 'toggletask' t.pk %}" style="display:inline">
-      {% csrf_token %}
-      <button type="submit">{% if t.completed %}Undo{% else %}Complete{% endif %}</button>
-    </form>
-
-    {% if t.author == user %}
-      {% if t.viewers.exists %}
-        <strong>[shared with {{ t.viewers.count }}]</strong>
-      {% endif %}
-
-      <form method="get" action="{% url 'sharetask' t.pk %}" style="display:inline">
-        <button type="submit">Share</button>
-      </form>
-
-      <form method="post" action="{% url 'deletetask' t.pk %}" style="display:inline">
-        {% csrf_token %}
-        <button type="submit">Delete</button>
-      </form>
-    {% else %}
-      <strong>[Shared by {{ t.author.username }}]</strong>
-      <form method="post" action="{% url 'leavetask' t.pk %}" style="display:inline">{% csrf_token %}<button type="submit">Leave</button></form>
-    {% endif %}
-
-    <hr>
-  {% empty %}
-    <p>No tasks yet.</p>
-  {% endfor %}
+<header class="page-head"><div><p class="eyebrow">MY WORKSPACE</p><h1>Personal tasks</h1><p class="muted">To do for {{ user.username }}</p></div><div class="actions"><a class="btn primary" href="{% url 'newtask' %}">+ New task</a></div></header><section class="stack">{% for t in task_list %}<article class="panel task"><div class="task-copy"><h2 class="{% if t.completed %}completed-task{% endif %}">{{ t.text }}</h2><div class="meta"><span class="tag">{{ t.tag }}</span><span class="tag priority-{{ t.priority }}">{{ t.get_priority_display }}</span>{% if t.completed %}<span class="tag status-done">Completed</span>{% endif %}<span>By {{ t.author.username }}</span>{% if t.author == user %}{% if t.viewers.exists %}<span class="tag">Shared with {{ t.viewers.count }}</span>{% endif %}{% else %}<span class="tag">Shared by {{ t.author.username }}</span>{% endif %}</div></div><div class="actions"><form method="post" action="{% url 'toggletask' t.pk %}">{% csrf_token %}<button class="secondary" type="submit">{% if t.completed %}Undo{% else %}Complete{% endif %}</button></form>{% if t.author == user %}<a class="btn secondary" href="{% url 'sharetask' t.pk %}">Share</a><form method="post" action="{% url 'deletetask' t.pk %}">{% csrf_token %}<button class="danger" type="submit">Delete</button></form>{% else %}<form method="post" action="{% url 'leavetask' t.pk %}">{% csrf_token %}<button class="danger" type="submit">Leave</button></form>{% endif %}</div></article>{% empty %}<div class="panel empty"><h2>No tasks yet</h2><p>Create your first task to get started.</p><a class="btn primary" href="{% url 'newtask' %}">+ New task</a></div>{% endfor %}</section>
 {% endblock %}

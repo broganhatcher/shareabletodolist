@@ -1,44 +1,5 @@
-{% extends 'base.html' %}
-
+{% extends "base.html" %}
+{% block title %}Project details{% endblock %}
 {% block content %}
-  <h2>{{ project.name }}</h2>
-  <p>Owner: {{ project.owner.username }}</p>
-  <a href="{% url 'projectlists' %}">Back to Lists</a>
-  <a href="{% url 'newprojecttask' project.pk %}">New Task</a>
-
-  {% if project.owner == user %}
-    <a href="{% url 'sharelist' project.pk %}">Share List</a>
-    <a href="{% url 'deletelist' project.pk %}">Delete List</a>
-  {% else %}
-    <form method="post" action="{% url 'leavelist' project.pk %}">
-      {% csrf_token %}
-      <button type="submit">Leave List</button>
-    </form>
-  {% endif %}
-
-  <h3>Members</h3>
-  <p>{{ project.owner.username }} (Owner)</p>
-  {% for member in project.members.all %}
-    <p>{{ member.username }}</p>
-  {% endfor %}
-
-  <h3>Tasks</h3>
-  {% for t in tasks %}
-    <hr>
-    <p class="{% if t.completed %}completed-task{% endif %}">{{ t.text }}</p>
-    <span>[{{ t.tag }}] by {{ t.author.username }}</span>
-    <span class="priority-{{ t.priority }}">{{ t.get_priority_display }}</span>
-
-    <form method="post" action="{% url 'toggletask' t.pk %}" style="display:inline">
-      {% csrf_token %}
-      <button type="submit">{% if t.completed %}Undo{% else %}Complete{% endif %}</button>
-    </form>
-
-    <form method="post" action="{% url 'deleteprojecttask' project.pk t.pk %}" style="display:inline">
-      {% csrf_token %}
-      <button type="submit">Delete</button>
-    </form>
-  {% empty %}
-    <p>No tasks yet.</p>
-  {% endfor %}
+<a class="btn text-link" href="{% url 'projectlists' %}">← All project lists</a><header class="page-head"><div><p class="eyebrow">PROJECT LIST</p><h1>{{ project.name }}</h1><p class="muted">Owner: {{ project.owner.username }}</p></div><div class="actions"><a class="btn primary" href="{% url 'newprojecttask' project.pk %}">+ New task</a>{% if project.owner == user %}<a class="btn secondary" href="{% url 'sharelist' project.pk %}">Manage members</a><a class="btn danger" href="{% url 'deletelist' project.pk %}">Delete list</a>{% else %}<form method="post" action="{% url 'leavelist' project.pk %}">{% csrf_token %}<button class="danger" type="submit">Leave list</button></form>{% endif %}</div></header><div class="detail"><section class="stack"><h2>Tasks</h2>{% for t in tasks %}<article class="panel task"><div class="task-copy"><h2 class="{% if t.completed %}completed-task{% endif %}">{{ t.text }}</h2><div class="meta"><span class="tag">{{ t.tag }}</span><span class="tag priority-{{ t.priority }}">{{ t.get_priority_display }}</span>{% if t.completed %}<span class="tag status-done">Completed</span>{% endif %}<span>By {{ t.author.username }}</span></div></div><div class="actions"><form method="post" action="{% url 'toggletask' t.pk %}">{% csrf_token %}<button class="secondary" type="submit">{% if t.completed %}Undo{% else %}Complete{% endif %}</button></form><form method="post" action="{% url 'deleteprojecttask' project.pk t.pk %}">{% csrf_token %}<button class="danger" type="submit">Delete</button></form></div></article>{% empty %}<div class="panel empty">No tasks yet.</div>{% endfor %}</section><aside class="panel members"><h2>Members</h2><div class="member"><span class="avatar">{{ project.owner.username|first|upper }}</span><span>{{ project.owner.username }} <small>Owner</small></span></div>{% for member in project.members.all %}<div class="member"><span class="avatar">{{ member.username|first|upper }}</span>{{ member.username }}</div>{% endfor %}</aside></div>
 {% endblock %}

@@ -1,14 +1,3 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Shareable To-Do List</title>
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
-</head>
-<body>
-    {% block content %}
-    {% endblock %}
-</body>
-</html>
+{% load static %}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{% block title %}TaskTogether{% endblock %} | TaskTogether</title><link rel="stylesheet" href="{% static 'tasks/style.css' %}"></head>
+<body><div class="shell"><aside class="sidebar"><a class="brand" href="{% url 'home' %}"><span class="logo">✓</span> TaskTogether</a><p class="nav-label">WORKSPACE</p><nav aria-label="Main navigation">{% if user.is_authenticated %}<a class="{% if request.resolver_match.url_name == 'tasklist' %}active{% endif %}" href="{% url 'tasklist' %}">Personal tasks</a><a class="{% if request.resolver_match.url_name == 'projectlists' or project %}active{% endif %}" href="{% url 'projectlists' %}">Project lists</a>{% else %}<a href="{% url 'login' %}">Log in</a><a href="{% url 'register' %}">Create account</a>{% endif %}</nav>{% if user.is_authenticated %}<div class="account"><span class="avatar">{{ user.username|first|upper }}</span><div><strong>{{ user.username }}</strong><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="quiet" type="submit">Log out</button></form></div></div>{% endif %}</aside><main id="main"><div class="workspace">{% block content %}{% endblock %}</div></main></div></body></html>

@@ -1,21 +1,5 @@
-{% extends 'base.html' %}
-
+{% extends "base.html" %}
+{% block title %}Project lists{% endblock %}
 {% block content %}
-  <h2>My Project Lists</h2>
-  <a href="{% url 'tasklist' %}">Personal Tasks</a>
-  <a href="{% url 'newlist' %}">Create List</a>
-
-  {% for project in lists %}
-    <hr>
-    <h3><a href="{% url 'listdetail' project.pk %}">{{ project.name }}</a></h3>
-    <p>Owner: {{ project.owner.username }}</p>
-    <p>Tasks: {{ project.tasks.count }}</p>
-    {% if project.owner == user %}
-      <p>Owned by you</p>
-    {% else %}
-      <p>Shared with you</p>
-    {% endif %}
-  {% empty %}
-    <p>No project lists yet.</p>
-  {% endfor %}
+<header class="page-head"><div><p class="eyebrow">COLLABORATION</p><h1>Project lists</h1><p class="muted">Organize work with your teammates.</p></div><div class="actions"><a class="btn primary" href="{% url 'newlist' %}">+ Create list</a></div></header><section class="projects">{% for project in lists %}<article class="panel project"><span class="tag">{% if project.owner == user %}Owned by you{% else %}Shared with you{% endif %}</span><h2><a href="{% url 'listdetail' project.pk %}">{{ project.name }}</a></h2><p class="muted">Owner: {{ project.owner.username }} · {{ project.tasks.count }} tasks</p><a class="btn secondary" href="{% url 'listdetail' project.pk %}">Open list</a></article>{% empty %}<div class="panel empty"><h2>No project lists yet</h2><p>Create a list to start collaborating.</p><a class="btn primary" href="{% url 'newlist' %}">Create list</a></div>{% endfor %}</section>
 {% endblock %}
