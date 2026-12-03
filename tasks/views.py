@@ -6,6 +6,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.views.decorators.http import require_POST
 from django.views.generic import CreateView, DeleteView, ListView
+from django.contrib.auth.views import PasswordResetView
 
 from .forms import (
     CustomUserCreationForm,
@@ -228,3 +229,8 @@ def delete_list(request, pk):
         project.delete()
         return redirect("projectlists")
     return render(request, "tasks/delete_list.html", {"project": project})
+
+class PasswordResetView(PasswordResetView):
+    email_template_name = 'registration/password_reset.html'
+    success_url = reverse_lazy('password_reset_done')
+    template_name = 'registration/password_reset.html'
