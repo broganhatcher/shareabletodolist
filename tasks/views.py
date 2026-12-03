@@ -229,8 +229,3 @@ def delete_list(request, pk):
         project.delete()
         return redirect("projectlists")
     return render(request, "tasks/delete_list.html", {"project": project})
-
-class PasswordResetView(PasswordResetView):
-    email_template_name = 'registration/password_reset.html'
-    success_url = reverse_lazy('password_reset_done')
-    template_name = 'registration/password_reset.html'
